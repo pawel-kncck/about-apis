@@ -1,0 +1,4 @@
+# Static, serverless deploy — nothing to build, just publish the folder.
+[build]
+  publish = "."
+  command = ""

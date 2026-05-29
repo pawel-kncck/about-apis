@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="An interactive, serverless visualization of how APIs work compared to a web UI." />
+  <title>API vs Web UI — An Interactive Visualization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="#top">
+        <span class="logo-mark">{ }</span>
+        <span>API <span class="muted">vs</span> Web UI</span>
+      </a>
+      <nav class="top-nav">
+        <a href="#demo">Demo</a>
+        <a href="#flow">Flow</a>
+        <a href="#compare">Compare</a>
+        <a href="#concepts">Concepts</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Interactive · Runs entirely in your browser</p>
+        <h1>The same data,<br />two very different doors.</h1>
+        <p class="lead">
+          A <strong>web UI</strong> is built for <em>humans</em>: buttons, cards, and colors.
+          An <strong>API</strong> is built for <em>machines</em>: structured data over HTTP.
+          Press send below and watch one request light up <span class="nowrap">both worlds</span>.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#demo">Try the live demo ↓</a>
+          <a class="btn btn-ghost" href="#concepts">Learn the concepts</a>
+        </div>
+      </div>
+      <div class="hero-glow" aria-hidden="true"></div>
+    </section>
+
+    <!-- LIVE DEMO -->
+    <section id="demo" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>One request · two responses</h2>
+          <p>Pick an endpoint, hit <strong>Send</strong>, and compare what a <em>person</em> sees in a browser with what a <em>program</em> receives from the API. The data is identical — only the packaging changes.</p>
+        </div>
+
+        <!-- Endpoint picker -->
+        <div class="endpoints" role="tablist" aria-label="Choose an endpoint">
+          <button class="endpoint is-active" data-endpoint="getUser" role="tab" aria-selected="true">
+            <span class="method get">GET</span>
+            <code>/users/42</code>
+          </button>
+          <button class="endpoint" data-endpoint="listProducts" role="tab" aria-selected="false">
+            <span class="method get">GET</span>
+            <code>/products?inStock=true</code>
+          </button>
+          <button class="endpoint" data-endpoint="createOrder" role="tab" aria-selected="false">
+            <span class="method post">POST</span>
+            <code>/orders</code>
+          </button>
+        </div>
+
+        <div class="demo-grid">
+          <!-- WEB UI side -->
+          <div class="panel panel-ui">
+            <div class="panel-head">
+              <span class="panel-tag tag-human">👤 Web UI · for humans</span>
+              <span class="panel-sub">Rendered in a browser</span>
+            </div>
+            <div class="browser">
+              <div class="browser-bar">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                <span class="url" id="ui-url">shop.example.com</span>
+              </div>
+              <div class="browser-body" id="ui-body">
+                <div class="placeholder">Press <strong>Send request</strong> to load the page.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: the pipe -->
+          <div class="pipe" aria-hidden="true">
+            <div class="node node-client">Client</div>
+            <div class="wire">
+              <div class="packet" id="packet"></div>
+            </div>
+            <div class="node node-server">Server</div>
+            <button class="btn btn-send" id="send-btn">Send request ▸</button>
+            <div class="latency" id="latency"></div>
+          </div>
+
+          <!-- API side -->
+          <div class="panel panel-api">
+            <div class="panel-head">
+              <span class="panel-tag tag-machine">⚙️ API · for machines</span>
+              <span class="panel-sub">Raw HTTP + JSON</span>
+            </div>
+            <div class="terminal">
+              <div class="terminal-section">
+                <div class="terminal-label">Request</div>
+                <pre class="code" id="api-request"><span class="muted">// choose an endpoint and press send</span></pre>
+              </div>
+              <div class="terminal-section">
+                <div class="terminal-label">Response <span class="status-pill" id="status-pill"></span></div>
+                <pre class="code" id="api-response"><span class="muted">// waiting…</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="demo-foot">
+          💡 The “server” here is faked in JavaScript so the whole page is <strong>serverless</strong> — no backend required. Real apps work the same way, just over the network.
+        </p>
+      </div>
+    </section>
+
+    <!-- FLOW -->
+    <section id="flow" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What actually travels over the wire</h2>
+          <p>Both the page and the API ride on the same plumbing: <strong>HTTP requests and responses</strong>. The browser just does extra work to turn data into pixels.</p>
+        </div>
+        <div class="flow-track">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <h3>Request</h3>
+            <p>A client asks for something: a <em>method</em> (GET/POST), a <em>path</em>, headers, and maybe a body.</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <h3>Server</h3>
+            <p>Code looks up or changes data (often in a database) and decides on a response.</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-num">3</div>
+            <h3>Response</h3>
+            <p>A <em>status code</em> + data comes back. APIs send JSON; web pages send HTML.</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-num">4</div>
+            <h3>Render <span class="muted">(UI only)</span></h3>
+            <p>A browser paints the HTML/CSS into the buttons and cards a person can use.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE TABLE -->
+    <section id="compare" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Side by side</h2>
+          <p>Same goal, different audience.</p>
+        </div>
+        <div class="compare-table">
+          <div class="compare-col head"></div>
+          <div class="compare-col head col-human">👤 Web UI</div>
+          <div class="compare-col head col-machine">⚙️ API</div>
+
+          <div class="compare-col row-label">Audience</div>
+          <div class="compare-col">People, using their eyes &amp; mouse</div>
+          <div class="compare-col">Other programs &amp; scripts</div>
+
+          <div class="compare-col row-label">Format returned</div>
+          <div class="compare-col">HTML, CSS, images</div>
+          <div class="compare-col">Structured data (usually JSON)</div>
+
+          <div class="compare-col row-label">How you "call" it</div>
+          <div class="compare-col">Click links &amp; buttons</div>
+          <div class="compare-col"><code>fetch()</code>, <code>curl</code>, SDKs</div>
+
+          <div class="compare-col row-label">Optimized for</div>
+          <div class="compare-col">Readability &amp; experience</div>
+          <div class="compare-col">Automation &amp; integration</div>
+
+          <div class="compare-col row-label">Example</div>
+          <div class="compare-col">A weather website</div>
+          <div class="compare-col">A weather data endpoint</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONCEPTS -->
+    <section id="concepts" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Key concepts, in plain language</h2>
+          <p>Hover or tap a card to flip it.</p>
+        </div>
+        <div class="cards">
+          <button class="flip-card">
+            <div class="flip-inner">
+              <div class="flip-front"><h3>Endpoint</h3><p>A URL you can call</p></div>
+              <div class="flip-back"><p>A specific address like <code>/users/42</code> that does one job. Think of it as a labeled service window.</p></div>
+            </div>
+          </button>
+          <button class="flip-card">
+            <div class="flip-inner">
+              <div class="flip-front"><h3>HTTP Method</h3><p>The verb</p></div>
+              <div class="flip-back"><p><code>GET</code> reads, <code>POST</code> creates, <code>PUT</code>/<code>PATCH</code> updates, <code>DELETE</code> removes.</p></div>
+            </div>
+          </button>
+          <button class="flip-card">
+            <div class="flip-inner">
+              <div class="flip-front"><h3>JSON</h3><p>The shared language</p></div>
+              <div class="flip-back"><p>A lightweight text format of keys and values that any language can read &amp; write.</p></div>
+            </div>
+          </button>
+          <button class="flip-card">
+            <div class="flip-inner">
+              <div class="flip-front"><h3>Status Code</h3><p>How it went</p></div>
+              <div class="flip-back"><p><code>200</code> OK, <code>201</code> created, <code>404</code> not found, <code>500</code> server error.</p></div>
+            </div>
+          </button>
+          <button class="flip-card">
+            <div class="flip-inner">
+              <div class="flip-front"><h3>Headers</h3><p>Metadata</p></div>
+              <div class="flip-back"><p>Extra info about the request/response — content type, auth tokens, caching rules.</p></div>
+            </div>
+          </button>
+          <button class="flip-card">
+            <div class="flip-inner">
+              <div class="flip-front"><h3>Request Body</h3><p>The payload</p></div>
+              <div class="flip-back"><p>Data you send <em>up</em> (e.g. on POST) — like the order details for a new purchase.</p></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built as a static, serverless site — just HTML, CSS &amp; vanilla JS.</p>
+      <p class="muted">Open <code>index.html</code> in any browser, or deploy the folder to any static host.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
